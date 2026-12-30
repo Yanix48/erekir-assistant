@@ -1,0 +1,10 @@
+{
+  "name": "erekir-assistant",
+  "displayName": "Erekir Assistant",
+  "author": "yanix48",
+  "description": "A planning and construction assistant for Erekir.",
+  "version": "1.0.0",
+  "minGameVersion": "160.8",
+  "main": "erekirassistant.ErekirAssistant",
+  "java": true
+}

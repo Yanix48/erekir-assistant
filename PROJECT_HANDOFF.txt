@@ -1,0 +1,61 @@
+================================================================================
+EREKIR ASSISTANT — PROJECT HANDOFF (v1.0.0)
+================================================================================
+Target Game : Mindustry v8, build 160.8
+Platform    : Java 17, Gradle (com.github.Anuken.Mindustry:core:v160.8)
+Scope       : Strictly Erekir-only (zero Serpulo blocks or exclusive items)
+Version     : 1.0.0
+
+1. ARCHITECTURE OVERVIEW
+------------------------
+- erekirassistant.ErekirAssistant
+  Mod entry point, HUD integration, world/draw event hooks, selection modes.
+- erekirassistant.graph.*
+  InfrastructureGraph, InfrastructureGraphBuilder (full-footprint replacement),
+  InfrastructureGraphValidator, ValidationStatus (VALID, INVALID, NOT_CHECKED),
+  PowerHeatValidator (per-network power balance + distributed heat model),
+  InfraNode, InfraEdge, InfraIssue, ConnectionType, NodeState.
+- erekirassistant.logistics.*
+  GridPathfinder (A* with bridge jumps, item-type & threat avoidance),
+  DuctThroughputPlanner (deep-copied transactional Snapshot/Restore),
+  LiquidThroughputPlanner, MultiPortFactoryPlanner (dedicated PortSlots, heat,
+  output, and atomic rollback), PowerRouter, HeatRouter, PowerHeatAutoFixer,
+  ConnectPlanFactory, CatapultNetworkPlanner.
+- erekirassistant.production.*
+  ErekirRules (RecipeSpec, inspectRecipe), RecipeSolver,
+  ProductionBalancer (recursive recipe tree, shared resource aggregation,
+  alternative recipes, liquid outputs, power/heat totals, cycle & deficit detection),
+  IndustryClusterPlanner.
+- erekirassistant.units.*
+  UnitProductionPlanFactory, PayloadNetworkGraph.
+- erekirassistant.planning.*
+  AssistantPlan, PlanStep, PlanCost, PlanDependency, DependencyType,
+  PlanDependencyGraph, PlanGraphValidator, InfrastructureValidator,
+  PlanExecutor, PlanRecoveryManager (prerequisite confirmation, deduplication,
+  full graph revalidation), PlanDiagnostics, PerformanceCache.
+- erekirassistant.defense.* & erekirassistant.army.*
+  ThreatMap, DefenseCoverageAdvisor, DefensePlanFactory, ArmyCommander.
+- erekirassistant.ui.*
+  AssistantDialog, PlanPreviewDialog (grouped diagnostics, NOT_CHECKED display,
+  Find/Remove/Autofix/Recheck), MiningSetupDialog, IndustrySetupDialog,
+  DefenseSetupDialog, UiIcons.
+
+2. CURRENT IMPLEMENTATION & TEST STATUS (STRICT RULES)
+------------------------------------------------------
+[x] ГОТОВО В КОДЕ      — Все этапы 3.5.29–1.0.0 реализованы в src/main/java.
+[x] ТЕСТЫ ДОБАВЛЕНЫ    — Unit и интеграционные тесты добавлены в src/test/java.
+[ ] ТЕСТЫ ПРОЙДЕНЫ     — Требуется запуск `gradle clean test jar` на машине с JDK 17.
+[ ] ПРОВЕРЕНО В ИГРЕ   — Требуется игровой smoke test на Mindustry v8 build 160.8.
+
+3. KNOWN LIMITATIONS
+--------------------
+- Headless tests use fallback Erekir specs when Vars.content is null; live game
+  reads stats directly from Mindustry v160.8 API.
+- Auto-build is blocked whenever InfrastructureValidation reports NOT_CHECKED.
+- External AI integration was removed; only deterministic local planning is active.
+
+4. BUILD & VERIFICATION COMMANDS
+--------------------------------
+  gradle clean test jar
+  Copy build/libs/ErekirAssistant-1.0.0.jar -> <Mindustry>/mods/
+================================================================================

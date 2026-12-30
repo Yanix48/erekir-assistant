@@ -1,0 +1,41 @@
+plugins {
+    id 'java'
+}
+
+group = 'erekirassistant'
+def modMeta = new groovy.json.JsonSlurper().parse(file('mod.json'))
+version = modMeta.version
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://www.jitpack.io' }
+}
+
+dependencies {
+    compileOnly 'com.github.Anuken.Mindustry:core:v160.8'
+    testImplementation 'com.github.Anuken.Mindustry:core:v160.8'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+    archiveBaseName = 'ErekirAssistant'
+    from('mod.json')
+    from('icon.png')
+    from('bundles') { into 'bundles' }
+    from('sprites') { into 'sprites' }
+}
